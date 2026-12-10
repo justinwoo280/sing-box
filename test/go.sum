@@ -385,8 +385,8 @@ github.com/justinwoo280/sing-tun v0.9.7-0.20261126133200-ff0e24508fc9 h1:ZKN7RJO
 github.com/justinwoo280/sing-tun v0.9.7-0.20261126133200-ff0e24508fc9/go.mod h1:ZgabRWHWLF9okdj2x+QeeChLoPYWIIeiAnJonPg/3Pw=
 github.com/justinwoo280/sing-tun v0.9.7-0.20261128112449-8911c4747129 h1:MQTxdTxcGjrEUbV2CwXiUcLsaX8ININQsaRxY91xFCg=
 github.com/justinwoo280/sing-tun v0.9.7-0.20261128112449-8911c4747129/go.mod h1:TS6jjCXinBSFKqOwQH2LhMTD9e1pJ3MAPTIXAP8Npwk=
-github.com/justinwoo280/sing-xhttp v0.1.7-0.20261123151222-4d9b1bf62aa1 h1:dL+NNHOeVRE7Tao5cv4sPaDk+oGnlfIP7yg/k07ggqw=
-github.com/justinwoo280/sing-xhttp v0.1.7-0.20261123151222-4d9b1bf62aa1/go.mod h1:Xa0J6en8cmoWvREZi5ddmJrPvOOF4BSmjDPvwhXGFcA=
+github.com/justinwoo280/sing-xhttp v0.1.7-0.20261210124237-c50b4961b6f0 h1:koNeECXwyNHbUEVP3vmvM8U33rY8QMHm5I1cHOS8AJw=
+github.com/justinwoo280/sing-xhttp v0.1.7-0.20261210124237-c50b4961b6f0/go.mod h1:Y+h3+wr2oh6eMwtNzTbpn670vpGsBfgm30amtKYQT2E=
 github.com/keybase/go-keychain v0.0.1 h1:way+bWYa6lDppZoZcgMbYsvC7GxljxrskdNInRtuthU=
 github.com/keybase/go-keychain v0.0.1/go.mod h1:PdEILRW3i9D8JcdM+FmY6RwkHGnhHxXwkPPMeUgOK1k=
 github.com/kisielk/errcheck v1.5.0/go.mod h1:pFxgyoBC7bSaBwPgfKdkLd5X25qrDl4LWUI2bnpBCr8=
