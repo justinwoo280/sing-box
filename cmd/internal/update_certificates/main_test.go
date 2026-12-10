@@ -21,3 +21,17 @@ func TestIsDistrustedEmSignRoot(t *testing.T) {
 		}
 	}
 }
+
+func TestIsDistrustedEmSignIntermediateSPKI(t *testing.T) {
+	if len(distrustedEmSignIntermediateSPKIs) != 8 {
+		t.Fatalf("blocked %d emSign SPKIs, want 8", len(distrustedEmSignIntermediateSPKIs))
+	}
+	for fingerprint := range distrustedEmSignIntermediateSPKIs {
+		if len(fingerprint) != 64 {
+			t.Errorf("invalid SPKI fingerprint %q", fingerprint)
+		}
+	}
+	if _, blocked := distrustedEmSignIntermediateSPKIs["00"]; blocked {
+		t.Fatal("unexpectedly blocked unrelated SPKI")
+	}
+}

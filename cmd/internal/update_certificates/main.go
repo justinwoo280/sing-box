@@ -1,7 +1,11 @@
 package main
 
 import (
+	"crypto/sha256"
+	"crypto/x509"
 	"encoding/csv"
+	"encoding/hex"
+	"encoding/pem"
 	"io"
 	"net/http"
 	"os"
@@ -14,8 +18,36 @@ import (
 
 const distrustedEmSignRoot = "emSign ECC Root CA - G3"
 
+// These eight emSign subordinate CAs had compromised, trivially recoverable
+// P-384 private keys.  Block by SPKI rather than certificate fingerprint so
+// the denylist also covers the Sectigo cross-signed copies.
+var distrustedEmSignIntermediateSPKIs = map[string]struct{}{
+	"e7568fe6e12331f4fd7de61da4c7559d0f8eb192a218d4741a3ba75184333838": {},
+	"98b896625c0c230adeec3eb2cf6aad5001ecf9156a68644e82374ce5833bc25b": {},
+	"42c4accd12c4f59597925e1a08a7a90102608543809308d50ec427e118ba1493": {},
+	"432ec25f0d28de9006d97bf752f17bbb2cd41f669933fcb072d9a1148d0261f3": {},
+	"cb6e15165ac802e9b3f993f16c25d41f4e81c21ebde71ae1b012ac00bf9c7c3f": {},
+	"0164d7ceae5bb909c272af151ff44b1177ae9b47d9424b94f1d9558c30934d19": {},
+	"9e39de2881273acc225a149c72ba3e0f51424963669ab633ee1dc7df5db067b4": {},
+	"4b2460a466f95fd40113bcdcca2ceb29b3b093921de45474da7df48874c630b1": {},
+}
+
 func isDistrustedEmSignRoot(name string) bool {
 	return strings.Contains(strings.ToLower(name), strings.ToLower(distrustedEmSignRoot))
+}
+
+func isDistrustedEmSignIntermediate(certPEM string) bool {
+	block, _ := pem.Decode([]byte(certPEM))
+	if block == nil {
+		return false
+	}
+	certificate, err := x509.ParseCertificate(block.Bytes)
+	if err != nil {
+		return false
+	}
+	fingerprint := sha256.Sum256(certificate.RawSubjectPublicKeyInfo)
+	_, blocked := distrustedEmSignIntermediateSPKIs[hex.EncodeToString(fingerprint[:])]
+	return blocked
 }
 
 func main() {
@@ -66,6 +98,9 @@ func mozillaIncludedPEM() string {
 			continue
 		}
 		cert := strings.Trim(record[certIndex], "'")
+		if isDistrustedEmSignIntermediate(cert) {
+			continue
+		}
 		generated.WriteString("\n// ")
 		generated.WriteString(record[nameIndex])
 		generated.WriteString("\n")
@@ -156,6 +191,9 @@ func chromeIncludedPEM() string {
 			continue
 		}
 		cert := strings.Trim(record[certIndex], "'")
+		if isDistrustedEmSignIntermediate(cert) {
+			continue
+		}
 		generated.WriteString("\n// ")
 		generated.WriteString(record[subjectIndex])
 		generated.WriteString("\n")
