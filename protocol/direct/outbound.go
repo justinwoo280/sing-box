@@ -18,7 +18,6 @@ import (
 	"github.com/sagernet/sing-tun/ping"
 	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/bufio"
-	"github.com/sagernet/sing/common/control"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	M "github.com/sagernet/sing/common/metadata"
@@ -88,9 +87,7 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 	}
 	if defaultDialer, isDefaultDialer := common.Cast[*dialer.DefaultDialer](outbound.dialer); isDefaultDialer {
 		icmpControl := defaultDialer.ICMPControl()
-		outbound.icmpPort = ping.NewPort(ctx, logger, func(destination netip.Addr) control.Func {
-			return icmpControl
-		}, C.ICMPTimeout, C.ICMPFlowMax)
+		outbound.icmpPort = ping.NewPort(ctx, logger, icmpControl, C.ICMPTimeout)
 	}
 	return outbound, nil
 }
