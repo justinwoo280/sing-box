@@ -291,4 +291,4 @@ replace (
 	github.com/sagernet/cronet-go/lib/windows_arm64 => github.com/justinwoo280/cronet-go/lib/windows_arm64 v0.0.0-20261126220904-c67c5dc12708
 )
 
-replace github.com/sagernet/sing-tun => github.com/justinwoo280/sing-tun v0.9.7-0.20261128112449-8911c4747129
+replace github.com/sagernet/sing-tun => github.com/justinwoo280/sing-tun v0.9.7-0.20261211155404-a36374c0c9fe
