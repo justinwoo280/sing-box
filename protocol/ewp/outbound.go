@@ -85,7 +85,7 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 		EnableEarlyServerFinished: options.EarlyServerFinished,
 	})
 	if err != nil {
-		return nil, E.Cause(err, "parse EWP/v2.3 client config")
+		return nil, E.Cause(err, "parse EWP/v2.4 client config")
 	}
 	o.client.SetTicketStore(sewp.NewMemoryV23TicketStore())
 	o.multiplexDialer, err = mux.NewClientWithOptions((*ewpDialer)(o), logger, common.PtrValueOrDefault(options.Multiplex))

@@ -14,7 +14,7 @@ func init() {
 
 var commandGenerateEWPKeyPair = &cobra.Command{
 	Use:   "ewp-keypair",
-	Short: "Generate EWP/v2.3 server signing identity key pair",
+	Short: "Generate EWP/v2.4 ECDSA P-384 signing identity key pair",
 	Args:  cobra.NoArgs,
 	Run: func(cmd *cobra.Command, args []string) {
 		if err := generateEWPKeyPair(); err != nil {
@@ -28,7 +28,10 @@ func generateEWPKeyPair() error {
 	if err != nil {
 		return err
 	}
-	_, _ = os.Stdout.WriteString("PrivateKey: " + privateKey + "\n")
-	_, _ = os.Stdout.WriteString("PublicKey: " + publicKey + "\n")
+	// GenerateSigningIdentity returns base64-encoded PKCS#8 and PKIX DER.
+	// Use the configuration field names so the output can be copied directly
+	// into an EWP inbound/outbound configuration pair.
+	_, _ = os.Stdout.WriteString("SigningPrivateKey: " + privateKey + "\n")
+	_, _ = os.Stdout.WriteString("ServerPublicKey: " + publicKey + "\n")
 	return nil
 }

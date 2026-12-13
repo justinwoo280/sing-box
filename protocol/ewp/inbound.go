@@ -59,7 +59,7 @@ func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLo
 		EnableEarlyServerFinished: options.EarlyServerFinished,
 	})
 	if err != nil {
-		return nil, E.Cause(err, "create EWP/v2.3 service")
+		return nil, E.Cause(err, "create EWP/v2.4 service")
 	}
 	in.service = service
 	initialized := false

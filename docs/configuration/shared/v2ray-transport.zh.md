@@ -236,7 +236,7 @@ HTTP 请求的额外标头。
 }
 ```
 
-以 EWP 为例，入站和出站外层仍为 `type: "ewp"`。客户端的 `server_id` 和 `uuid` 分别与服务端的 `server_id` 和 `users[].uuid` 匹配。用 `sing-box generate ewp-keypair` 生成服务端的 `signing_private_key` 和客户端的 `server_public_key`。这些是 EWP 字段，不是 XHTTP 请求头。外层 `tls` 与 `transport` 同级。
+对于 EWP/v2.4，入站和出站外层仍为 `type: "ewp"`。客户端的 `server_id` 和 `uuid` 分别与服务端的 `server_id` 和 `users[].uuid` 匹配。用 `sing-box generate ewp-keypair` 生成 ECDSA P-384 身份：输出的 `SigningPrivateKey` 是 base64 编码的 PKCS#8 DER，可填入入站 `signing_private_key`；`ServerPublicKey` 是 base64 编码的 PKIX DER，可填入出站 `server_public_key`。这些是 EWP 字段，不是 XHTTP 请求头。外层 `tls` 与 `transport` 同级。
 
 #### 模式与 HTTP 版本
 

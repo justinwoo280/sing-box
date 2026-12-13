@@ -32,7 +32,7 @@ func TestInvalidOutboundClosesBrowserTransport(t *testing.T) {
 		wantError string
 		create    func() (adapter.Outbound, error)
 	}{
-		{"ewp", "parse EWP/v2.3 client config", func() (adapter.Outbound, error) {
+		{"ewp", "parse EWP/v2.4 client config", func() (adapter.Outbound, error) {
 			return NewOutbound(ctx, nil, logger.NOP(), "invalid-browser", option.EWPOutboundOptions{ServerOptions: server, Transport: transport})
 		}},
 		{"vless", "unsupported flow", func() (adapter.Outbound, error) {

@@ -120,7 +120,7 @@ func TestEWPV23TCPAdapter(t *testing.T) {
 		_, _ = io.Copy(routedConn, routedConn)
 		_ = routedConn.Close()
 	}()
-	payload := []byte("EWP v2.3.1 over sing-box 1.14")
+	payload := []byte("EWP v2.4.1 over sing-box 1.14")
 	if _, err := flow.Write(payload); err != nil {
 		t.Fatal(err)
 	}

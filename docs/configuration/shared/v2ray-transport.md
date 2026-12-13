@@ -117,7 +117,7 @@ Add this snippet to both the inbound and the outbound. Keep their protocol type 
 }
 ```
 
-For EWP, keep `type: "ewp"` on the inbound and outbound. Match `server_id` and the client `uuid` with the server's `server_id` and `users[].uuid`. `sing-box generate ewp-keypair` generates the server's `signing_private_key` and the client's `server_public_key`. These are EWP fields, not XHTTP headers. The outer `tls` object is a sibling of `transport`.
+For EWP/v2.4, keep `type: "ewp"` on the inbound and outbound. Match `server_id` and the client `uuid` with the server's `server_id` and `users[].uuid`. `sing-box generate ewp-keypair` generates an ECDSA P-384 identity: `SigningPrivateKey` is base64 PKCS#8 DER for the inbound `signing_private_key`, and `ServerPublicKey` is base64 PKIX DER for the outbound `server_public_key`. These are EWP fields, not XHTTP headers. The outer `tls` object is a sibling of `transport`.
 
 #### Modes and HTTP versions
 
