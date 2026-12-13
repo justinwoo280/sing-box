@@ -27,20 +27,24 @@ import (
 
 var _ net.Conn = (*GunConn)(nil)
 
-const maxMessageSize = 4 << 20
+const (
+	maxMessageSize      = 4 << 20
+	maxWriteScratchSize = 64 * 1024
+)
 
 type GunConn struct {
-	conn        *v2rayhttp.HTTP2Conn
-	reader      *std_bufio.Reader
-	flusher     http.Flusher
-	cancel      context.CancelFunc
-	onClose     func()
-	readAccess  sync.Mutex
-	writeAccess sync.Mutex
-	frame       []byte
-	cache       []byte
-	readErr     error
-	closed      atomic.Bool
+	conn         *v2rayhttp.HTTP2Conn
+	reader       *std_bufio.Reader
+	flusher      http.Flusher
+	cancel       context.CancelFunc
+	onClose      func()
+	readAccess   sync.Mutex
+	writeAccess  sync.Mutex
+	frame        []byte
+	cache        []byte
+	readErr      error
+	closed       atomic.Bool
+	writeScratch []byte
 }
 
 func newGunConn(reader io.Reader, writer io.Writer, flusher http.Flusher) *GunConn {
@@ -141,15 +145,22 @@ func (c *GunConn) Write(b []byte) (n int, err error) {
 	c.writeAccess.Lock()
 	defer c.writeAccess.Unlock()
 	varLen := varbin.UvarintLen(uint64(len(b)))
-	buffer := buf.NewSize(6 + varLen + len(b))
-	defer buffer.Release()
-	header := buffer.Extend(6 + varLen)
-	header[0] = 0x00
-	binary.BigEndian.PutUint32(header[1:5], uint32(1+varLen+len(b)))
-	header[5] = 0x0A
-	binary.PutUvarint(header[6:], uint64(len(b)))
-	common.Must1(buffer.Write(b))
-	_, err = c.conn.Write(buffer.Bytes())
+	frameLen := 6 + varLen + len(b)
+	var frame []byte
+	if frameLen > maxWriteScratchSize {
+		frame = make([]byte, frameLen)
+	} else {
+		if cap(c.writeScratch) < frameLen {
+			c.writeScratch = make([]byte, frameLen)
+		}
+		frame = c.writeScratch[:frameLen]
+	}
+	frame[0] = 0x00
+	binary.BigEndian.PutUint32(frame[1:5], uint32(1+varLen+len(b)))
+	frame[5] = 0x0A
+	binary.PutUvarint(frame[6:], uint64(len(b)))
+	copy(frame[6+varLen:], b)
+	_, err = c.conn.Write(frame)
 	if err != nil {
 		return 0, baderror.WrapH2(err)
 	}

@@ -12,18 +12,59 @@ import (
 )
 
 type Writer struct {
-	writer   N.ExtendedWriter
-	isServer bool
+	writer        N.ExtendedWriter
+	isServer      bool
+	frontHeadroom int
+	rearHeadroom  int
+	scratchBuffer *buf.Buffer
 }
 
+const maxWriteBufferSize = 64 * 1024
+
 func NewWriter(writer io.Writer, state ws.State) *Writer {
+	extendedWriter := bufio.NewExtendedWriter(writer)
 	return &Writer{
-		bufio.NewExtendedWriter(writer),
-		state == ws.StateServerSide,
+		writer:        extendedWriter,
+		isServer:      state == ws.StateServerSide,
+		frontHeadroom: N.CalculateFrontHeadroom(extendedWriter),
+		rearHeadroom:  N.CalculateRearHeadroom(extendedWriter),
 	}
 }
 
+func (w *Writer) Write(p []byte) (int, error) {
+	headerLen := frameHeaderLen(len(p), w.isServer)
+	bufferLen := w.frontHeadroom + headerLen + len(p) + w.rearHeadroom
+	if bufferLen > maxWriteBufferSize {
+		buffer := buf.As(make([]byte, bufferLen))
+		buffer.Resize(w.frontHeadroom+headerLen, 0)
+		buffer.Reserve(w.rearHeadroom)
+		buffer.Truncate(copy(buffer.FreeBytes(), p))
+		if err := w.writeFrame(buffer); err != nil {
+			return 0, err
+		}
+		return len(p), nil
+	}
+	if w.scratchBuffer == nil || w.scratchBuffer.RawCap() < bufferLen {
+		w.scratchBuffer = buf.As(make([]byte, bufferLen))
+	}
+	buffer := w.scratchBuffer
+	buffer.Reset()
+	buffer.Resize(w.frontHeadroom+headerLen, 0)
+	buffer.Reserve(w.rearHeadroom)
+	buffer.Truncate(copy(buffer.FreeBytes(), p))
+	err := w.writeFrame(buffer)
+	buffer.Reset()
+	if err != nil {
+		return 0, err
+	}
+	return len(p), nil
+}
+
 func (w *Writer) WriteBuffer(buffer *buf.Buffer) error {
+	return w.writeFrame(buffer)
+}
+
+func (w *Writer) writeFrame(buffer *buf.Buffer) error {
 	var payloadBitLength int
 	dataLen := buffer.Len()
 	data := buffer.Bytes()
@@ -67,6 +108,20 @@ func (w *Writer) WriteBuffer(buffer *buf.Buffer) error {
 	}
 
 	return wrapWsError(w.writer.WriteBuffer(buffer))
+}
+
+func frameHeaderLen(dataLen int, isServer bool) int {
+	payloadBitLength := 1
+	if dataLen >= 126 && dataLen < 65536 {
+		payloadBitLength = 3
+	} else if dataLen >= 65536 {
+		payloadBitLength = 9
+	}
+	headerLen := 1 + payloadBitLength
+	if !isServer {
+		headerLen += 4
+	}
+	return headerLen
 }
 
 func (w *Writer) FrontHeadroom() int {

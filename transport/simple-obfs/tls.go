@@ -30,6 +30,7 @@ type TLSObfs struct {
 	firstResponse bool
 	readAccess    sync.Mutex
 	writeAccess   sync.Mutex
+	sizeBuf       [2]byte
 }
 
 func (to *TLSObfs) read(b []byte, discardN int) (int, error) {
@@ -40,13 +41,12 @@ func (to *TLSObfs) read(b []byte, discardN int) (int, error) {
 		return 0, err
 	}
 
-	sizeBuf := make([]byte, 2)
-	_, err = io.ReadFull(to.Conn, sizeBuf)
+	_, err = io.ReadFull(to.Conn, to.sizeBuf[:])
 	if err != nil {
 		return 0, nil
 	}
 
-	length := int(binary.BigEndian.Uint16(sizeBuf))
+	length := int(binary.BigEndian.Uint16(to.sizeBuf[:]))
 	if length > len(b) {
 		n, err := to.Conn.Read(b)
 		if err != nil {
@@ -101,6 +101,49 @@ func (to *TLSObfs) Write(b []byte) (int, error) {
 		}
 	}
 	return length, nil
+}
+
+func (to *TLSObfs) WriteBuffer(buffer *B.Buffer) error {
+	defer buffer.Release()
+	to.writeAccess.Lock()
+	defer to.writeAccess.Unlock()
+	if to.firstRequest {
+		payloadLen := buffer.Len()
+		if payloadLen > chunkSize {
+			payloadLen = chunkSize
+		}
+		helloMsg := makeClientHelloMsg(buffer.Bytes()[:payloadLen], to.server)
+		_, err := to.Conn.Write(helloMsg)
+		to.firstRequest = false
+		if err != nil {
+			return err
+		}
+		buffer.Advance(payloadLen)
+	}
+	for buffer.Len() > 0 {
+		start := buffer.Start()
+		length := buffer.Len()
+		payloadLen := length
+		if payloadLen > chunkSize {
+			payloadLen = chunkSize
+		}
+		header := buffer.ExtendHeader(5)
+		header[0] = 0x17
+		header[1] = 0x03
+		header[2] = 0x03
+		binary.BigEndian.PutUint16(header[3:], uint16(payloadLen))
+		buffer.Truncate(5 + payloadLen)
+		_, err := to.Conn.Write(buffer.Bytes())
+		if err != nil {
+			return err
+		}
+		buffer.Resize(start+payloadLen, length-payloadLen)
+	}
+	return nil
+}
+
+func (*TLSObfs) FrontHeadroom() int {
+	return 5
 }
 
 func (to *TLSObfs) write(b []byte) (int, error) {
