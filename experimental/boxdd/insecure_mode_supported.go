@@ -11,6 +11,7 @@ import (
 
 	"github.com/sagernet/sing-box/experimental/locale"
 	E "github.com/sagernet/sing/common/exceptions"
+	"github.com/sagernet/sing/service/filemanager"
 )
 
 func insecureFeatureError(ctx context.Context, feature string) error {
@@ -110,6 +111,18 @@ func (m *restrictedFileManager) OpenFile(name string, flag int, perm os.FileMode
 		return nil, err
 	}
 	return os.OpenFile(path, flag, perm)
+}
+
+func (m *restrictedFileManager) OpenRoot(name string) (*filemanager.Root, error) {
+	path, err := m.checkPath(name)
+	if err != nil {
+		return nil, err
+	}
+	root, err := os.OpenRoot(path)
+	if err != nil {
+		return nil, err
+	}
+	return &filemanager.Root{Root: root}, nil
 }
 
 func (m *restrictedFileManager) Create(name string) (*os.File, error) {

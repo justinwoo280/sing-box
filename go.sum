@@ -552,6 +552,8 @@ github.com/sagernet/quic-go v0.61.0-sing-box-mod.16 h1:lbYSW7JcDaNnBKIc6x4c8FHGr
 github.com/sagernet/quic-go v0.61.0-sing-box-mod.16/go.mod h1:hmLC8GJPp+BrpBgrgJnacvI4fZGIhasuy1ROJJ8GR4E=
 github.com/sagernet/sing v0.9.7-0.20261125122036-9b11dbe28a7d h1:MkfOKyTBWiCKQIwRG9s3xakDNyAH4WDoRhr5sCX+/mQ=
 github.com/sagernet/sing v0.9.7-0.20261125122036-9b11dbe28a7d/go.mod h1:K3Owt3xPhHugvlnlPPxZJ/exXdaJfEPOTNorGk4AXjo=
+github.com/sagernet/sing v0.9.7-0.20261215065026-5380e42d66c5 h1:KRNL3mqvc75m3EM4YUscu4RioQ7+W+aPSBfhEt/ksbg=
+github.com/sagernet/sing v0.9.7-0.20261215065026-5380e42d66c5/go.mod h1:K3Owt3xPhHugvlnlPPxZJ/exXdaJfEPOTNorGk4AXjo=
 github.com/sagernet/sing v0.9.7-0.20261206004712-46da6330808e h1:pfN7zq3Xx+DZQwUMV3IPkk6MbENuHmlBpFofr32L3T8=
 github.com/sagernet/sing v0.9.7-0.20261206004712-46da6330808e/go.mod h1:K3Owt3xPhHugvlnlPPxZJ/exXdaJfEPOTNorGk4AXjo=
 github.com/sagernet/sing-cloudflared v0.1.4-0.20261125132439-71e2e5ed8ed0 h1:xGM1kyl4+0Tq2AIjGgKjRROd+Nwb4RGYA4UbyEg5Pq4=
