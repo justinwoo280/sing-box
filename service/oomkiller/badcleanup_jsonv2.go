@@ -1,4 +1,4 @@
-//go:build badlinkname && goexperiment.jsonv2 && !go1.27
+//go:build badlinkname && goexperiment.jsonv2
 
 package oomkiller
 

@@ -1,4 +1,4 @@
-//go:build badlinkname && !go1.27
+//go:build badlinkname
 
 package runtimeinfo
 
