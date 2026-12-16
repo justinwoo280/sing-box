@@ -12,7 +12,7 @@ import (
 
 func TestRealityClientHelloKeepsX25519MLKEM768(t *testing.T) {
 	conn := utls.UClient(nopRealityConn{}, &utls.Config{ServerName: "example.org"}, utls.HelloChrome_Auto)
-	if err := prepareRealityClientHello(conn); err != nil {
+	if err := prepareRealityClientHello(conn, false); err != nil {
 		t.Fatal(err)
 	}
 
@@ -38,6 +38,30 @@ func TestRealityClientHelloKeepsX25519MLKEM768(t *testing.T) {
 	}
 	if !keyShare {
 		t.Fatal("key_share missing X25519MLKEM768")
+	}
+}
+
+func TestRealityClientHelloCanDisableX25519MLKEM768(t *testing.T) {
+	conn := utls.UClient(nopRealityConn{}, &utls.Config{ServerName: "example.org"}, utls.HelloChrome_Auto)
+	if err := prepareRealityClientHello(conn, true); err != nil {
+		t.Fatal(err)
+	}
+
+	for _, extension := range conn.Extensions {
+		switch extension := extension.(type) {
+		case *utls.SupportedCurvesExtension:
+			for _, curve := range extension.Curves {
+				if curve == utls.X25519MLKEM768 {
+					t.Fatal("supported_groups still contains X25519MLKEM768")
+				}
+			}
+		case *utls.KeyShareExtension:
+			for _, keyShare := range extension.KeyShares {
+				if keyShare.Group == utls.X25519MLKEM768 {
+					t.Fatal("key_share still contains X25519MLKEM768")
+				}
+			}
+		}
 	}
 }
 

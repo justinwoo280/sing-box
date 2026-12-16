@@ -789,6 +789,12 @@ ACME DNS01 验证字段。如果配置，将禁用其他验证方法。
 
 一个零到八位的十六进制字符串。
 
+#### disable_x25519mlkem768
+
+==仅客户端==
+
+在 REALITY ClientHello 中禁用 X25519MLKEM768 混合密钥交换。用于兼容不支持后量子密钥交换的目标，默认不禁用。
+
 #### max_time_difference
 
 ==仅服务器==

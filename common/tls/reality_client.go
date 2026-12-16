@@ -44,10 +44,11 @@ import (
 var _ ConfigCompat = (*RealityClientConfig)(nil)
 
 type RealityClientConfig struct {
-	ctx       context.Context
-	uClient   *UTLSClientConfig
-	publicKey []byte
-	shortID   [8]byte
+	ctx                   context.Context
+	uClient               *UTLSClientConfig
+	publicKey             []byte
+	shortID               [8]byte
+	disableX25519MLKEM768 bool
 }
 
 func NewRealityClient(ctx context.Context, logger logger.ContextLogger, serverAddress string, options option.OutboundTLSOptions) (Config, error) {
@@ -83,7 +84,13 @@ func newRealityClient(ctx context.Context, logger logger.ContextLogger, serverAd
 		return nil, E.New("invalid short_id")
 	}
 
-	var config Config = &RealityClientConfig{ctx, uClient.(*UTLSClientConfig), publicKey, shortID}
+	var config Config = &RealityClientConfig{
+		ctx:                   ctx,
+		uClient:               uClient.(*UTLSClientConfig),
+		publicKey:             publicKey,
+		shortID:               shortID,
+		disableX25519MLKEM768: options.Reality.DisableX25519MLKEM768,
+	}
 	if options.KernelRx || options.KernelTx {
 		if !C.IsLinux {
 			return nil, E.New("kTLS is only supported on Linux")
@@ -152,11 +159,10 @@ func (e *RealityClientConfig) ClientHandshake(ctx context.Context, conn net.Conn
 	uConfig.VerifyPeerCertificate = verifier.VerifyPeerCertificate
 	uConn := utls.UClient(conn, uConfig, e.uClient.id)
 	verifier.UConn = uConn
-	// Keep X25519MLKEM768 in supported_groups and key_share. Removing it
-	// makes the Chrome ClientHello distinguishable and disables the PQC
-	// exchange. REALITY authentication below selects the X25519 private key
-	// matching the key share that the server will use.
-	err := prepareRealityClientHello(uConn)
+	// Keep X25519MLKEM768 in supported_groups and key_share by default. A
+	// compatibility option can remove it for targets that cannot handle the
+	// hybrid key share.
+	err := prepareRealityClientHello(uConn, e.disableX25519MLKEM768)
 	if err != nil {
 		return nil, err
 	}
@@ -242,7 +248,33 @@ func (e *RealityClientConfig) ClientHandshake(ctx context.Context, conn net.Conn
 	return &realityClientConnWrapper{uConn}, nil
 }
 
-func prepareRealityClientHello(uConn *utls.UConn) error {
+func prepareRealityClientHello(uConn *utls.UConn, disableX25519MLKEM768 bool) error {
+	if err := uConn.BuildHandshakeState(); err != nil {
+		return err
+	}
+	if !disableX25519MLKEM768 {
+		return nil
+	}
+	for _, extension := range uConn.Extensions {
+		switch extension := extension.(type) {
+		case *utls.SupportedCurvesExtension:
+			curves := extension.Curves[:0]
+			for _, curve := range extension.Curves {
+				if curve != utls.X25519MLKEM768 {
+					curves = append(curves, curve)
+				}
+			}
+			extension.Curves = curves
+		case *utls.KeyShareExtension:
+			keyShares := extension.KeyShares[:0]
+			for _, keyShare := range extension.KeyShares {
+				if keyShare.Group != utls.X25519MLKEM768 {
+					keyShares = append(keyShares, keyShare)
+				}
+			}
+			extension.KeyShares = keyShares
+		}
+	}
 	return uConn.BuildHandshakeState()
 }
 
@@ -301,10 +333,11 @@ func realityClientFallback(ctx context.Context, timeout time.Duration, uConn net
 
 func (e *RealityClientConfig) Clone() Config {
 	return &RealityClientConfig{
-		e.ctx,
-		e.uClient.Clone().(*UTLSClientConfig),
-		e.publicKey,
-		e.shortID,
+		ctx:                   e.ctx,
+		uClient:               e.uClient.Clone().(*UTLSClientConfig),
+		publicKey:             e.publicKey,
+		shortID:               e.shortID,
+		disableX25519MLKEM768: e.disableX25519MLKEM768,
 	}
 }
 
