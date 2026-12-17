@@ -81,6 +81,8 @@ github.com/docker/go-units v0.5.0 h1:69rxXcBk27SvSaaxTtLh/8llcHD8vYHT7WSdRZ/jvr4
 github.com/docker/go-units v0.5.0/go.mod h1:fgPhTUdO+D/Jk86RDLlptpiXQzgHJF7gydDDbaIK4Dk=
 github.com/ebitengine/purego v0.10.0 h1:QIw4xfpWT6GWTzaW5XEKy3HXoqrJGx1ijYHzTF0/ISU=
 github.com/ebitengine/purego v0.10.0/go.mod h1:iIjxzd6CiRiOG0UyXP+V1+jWqUXVjPKLAI0mRfJZTmQ=
+github.com/ebitengine/purego v0.11.3 h1:OB+JLpdm7ioymhyA+6s5kbb/uOuYycAgL8NNTFc5MLg=
+github.com/ebitengine/purego v0.11.3/go.mod h1:DCHPP08djqhNSoTfImcnHYQRZmd0qhakvrozqaEYhGQ=
 github.com/envoyproxy/go-control-plane v0.9.0/go.mod h1:YTl/9mNaCwkRvm6d1a2C3ymFceY/DCBVvsKhRF0iEA4=
 github.com/envoyproxy/go-control-plane v0.9.4/go.mod h1:6rpuAdCZL397s3pYoYcLgu1mIlRU8Am5FuJP05cCM98=
 github.com/envoyproxy/protoc-gen-validate v0.1.0/go.mod h1:iSmxcyjqTsJpI2R4NaDN7+kN2VEUnK/pcBlmesArF7c=
@@ -173,10 +175,14 @@ github.com/justinwoo280/cronet-go v0.0.0-20261126220904-c67c5dc12708 h1:SOjW4Gy3
 github.com/justinwoo280/cronet-go v0.0.0-20261126220904-c67c5dc12708/go.mod h1:1CK0g7ZHaEwYfeMRJcb7g1yYhX4sPECI7spzz9uTcak=
 github.com/justinwoo280/cronet-go v0.0.0-20261217115241-4a83a4e9b1bd h1:FWs9sgRclq58ASZVx0x7iHBrRl9JMGX17h/I1EV1ynE=
 github.com/justinwoo280/cronet-go v0.0.0-20261217115241-4a83a4e9b1bd/go.mod h1:FsRQLSkIFs3wf1sMwWx0oMZ7bTSBOAHzCHvTt2K6rKk=
+github.com/justinwoo280/cronet-go v0.0.0-20261217200624-8beb2cc97c73 h1:0krhkLJsKkIubvpaWBQ2AU2z/2dooBhfvM8lf/A2O2M=
+github.com/justinwoo280/cronet-go v0.0.0-20261217200624-8beb2cc97c73/go.mod h1:FsRQLSkIFs3wf1sMwWx0oMZ7bTSBOAHzCHvTt2K6rKk=
 github.com/justinwoo280/cronet-go/all v0.0.0-20261126220912-ffdf7fe53517 h1:RH1srpVg1L2nnCeHqyb3HPbF5B6gmM5rjYVbE+iPumU=
 github.com/justinwoo280/cronet-go/all v0.0.0-20261126220912-ffdf7fe53517/go.mod h1:quZX4AIs/xYN5ug10TY93OIONqiPboh+lDXtBvti9u8=
 github.com/justinwoo280/cronet-go/all v0.0.0-20261217115242-d4160fd2e9dd h1:B3VKnPrwXNMHTKfSeCNGVj9cUxWv3uGEWR25TlvFapA=
 github.com/justinwoo280/cronet-go/all v0.0.0-20261217115242-d4160fd2e9dd/go.mod h1:Dqd/AhFM+Aceyj79uO+C8SO2vz1iJzAK2PReS3iEGi4=
+github.com/justinwoo280/cronet-go/all v0.0.0-20261217223754-3ce7fb9fc13a h1:+K4/F4O908RHpbmtITxmKaVIrkW8keJurWnWFk2RKMY=
+github.com/justinwoo280/cronet-go/all v0.0.0-20261217223754-3ce7fb9fc13a/go.mod h1:k8NQaGtCzk4pafvhqlHPrzpB1jWizV4xDguRxebAIAE=
 github.com/justinwoo280/cronet-go/lib/android_386 v0.0.0-20261126220904-c67c5dc12708 h1:CuduiExkJkKl5uFERI25vaItdLfQsih7bDCg7LOGu4w=
 github.com/justinwoo280/cronet-go/lib/android_386 v0.0.0-20261126220904-c67c5dc12708/go.mod h1:XXDwdjX/T8xftoeJxQmbBoYXZp8MAPFR2CwbFuTpEtw=
 github.com/justinwoo280/cronet-go/lib/android_386 v0.0.0-20261217115241-4a83a4e9b1bd h1:HULLN5yFbX4C25BS9+jcDsvms+86uw8tIi8mMM/85L8=
