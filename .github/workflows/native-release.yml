@@ -88,20 +88,7 @@ jobs:
         env:
           GOARCH: ${{ matrix.arch }}
       - name: Test packaged Cronet Browser, ECH and REALITY
-        if: runner.os == 'Linux' && matrix.arch != 'arm64'
-        run: |
-          export LD_LIBRARY_PATH="$PWD/dist${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
-          CGO_ENABLED=1 go test -race -count=1 -timeout=5m \
-            -tags 'with_cronet,with_cronet_test,with_utls,with_purego' \
-            -run '^TestBrowser' ./common/tls ./transport/v2rayxhttp ./protocol/vless
-      - name: Test packaged Cronet Browser, ECH and REALITY (Linux ARM64)
-        if: runner.os == 'Linux' && matrix.arch == 'arm64'
-        env:
-          # The ARM64 hosted runner's default scheduler width makes the
-          # purego/Cronet sustained-reuse stress test corrupt native callback
-          # state. Keep the full test and race detector, but use the stable
-          # two-P execution width verified on the same architecture.
-          GOMAXPROCS: '2'
+        if: runner.os == 'Linux'
         run: |
           export LD_LIBRARY_PATH="$PWD/dist${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
           CGO_ENABLED=1 go test -race -count=1 -timeout=5m \
