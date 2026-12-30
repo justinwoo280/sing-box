@@ -191,5 +191,4 @@ func RealTag(detour adapter.Outbound, network string) string {
 			return ""
 		}
 	}
-	return detour.Tag()
 }

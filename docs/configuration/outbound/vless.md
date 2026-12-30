@@ -10,10 +10,11 @@
   "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
   "flow": "xtls-rprx-vision",
   "network": "tcp",
-  "tls": {},
+  "tls": {
+    "enabled": true,
+    "server_name": "example.com"
+  },
   "packet_encoding": "",
-  "multiplex": {},
-  "transport": {},
 
   ... // Dial Fields
 }
@@ -46,6 +47,10 @@ VLESS Sub-protocol.
 Available values:
 
 * `xtls-rprx-vision`
+
+Vision requires TLS or REALITY over TCP with the default Go TLS engine. Omit `transport` for direct TCP, or use `httpupgrade` with TLS. Disable outbound `multiplex`, `kernel_tx` and `kernel_rx`. A conflicting configuration is rejected instead of silently dropping `flow`.
+
+Vision cannot use `http`, `ws` (including early data), `grpc` (including gRPC Lite), `quic`, or `xhttp` (ordinary or Cronet Browser, including `stream-one`). Unknown transports are rejected. To use a framed transport, keep TLS enabled and omit `flow` on both peers.
 
 #### network
 

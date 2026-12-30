@@ -3,7 +3,6 @@ package daemon
 import (
 	"context"
 	"time"
-	"unsafe"
 
 	"github.com/sagernet/sing-box/service/oomkiller"
 
@@ -72,7 +71,8 @@ func (s *ManagedService) TriggerDebugCrash(ctx context.Context, request *DebugCr
 	switch request.Type {
 	case DebugCrashRequest_GO:
 		time.AfterFunc(200*time.Millisecond, func() {
-			*(*int)(unsafe.Pointer(uintptr(0))) = 0
+			var nilPointer *int
+			*nilPointer = 0
 		})
 	case DebugCrashRequest_NATIVE:
 		err := s.handler.TriggerNativeCrash()

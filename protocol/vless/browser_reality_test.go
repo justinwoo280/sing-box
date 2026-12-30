@@ -48,6 +48,7 @@ func TestBrowserRealityVLESS(t *testing.T) {
 		mode   string
 		framed bool
 	}{
+		{mode: "auto"},
 		{mode: "packet-up"},
 		{mode: "stream-up"},
 		{mode: "stream-one"},
@@ -73,8 +74,12 @@ func TestBrowserRealityVLESS(t *testing.T) {
 			}
 			dest := M.ParseSocksaddr(target.Listener.Addr().String())
 			const uuid = "11111111-2222-3333-4444-555555555555"
+			serverMode := stream.mode
+			if serverMode == "auto" {
+				serverMode = "stream-one"
+			}
 			transport := option.V2RayTransportOptions{Type: C.V2RayTransportTypeXHTTP, XHTTPOptions: option.V2RayXHTTPOptions{
-				V2RayXHTTPBaseOptions: option.V2RayXHTTPBaseOptions{Mode: stream.mode, Path: "/reality", Host: "front.test", GRPCFraming: stream.framed},
+				V2RayXHTTPBaseOptions: option.V2RayXHTTPBaseOptions{Mode: serverMode, Path: "/reality", Host: "front.test", GRPCFraming: stream.framed},
 			}}
 			router := &browserRealityRouter{metadata: make(chan adapter.InboundContext, 1)}
 			inbound, err := NewInbound(ctx, router, logger.NOP(), "reality-in", option.VLESSInboundOptions{
@@ -99,6 +104,7 @@ func TestBrowserRealityVLESS(t *testing.T) {
 			defer listener.Close()
 			go func() { _ = inbound.(*Inbound).transport.Serve(listener) }()
 			clientTransport := transport
+			clientTransport.XHTTPOptions.Mode = stream.mode
 			clientTransport.XHTTPOptions.Browser = true
 			serverAddr := M.ParseSocksaddr(listener.Addr().String())
 			outbound, err := NewOutbound(ctx, nil, logger.NOP(), "browser-out", option.VLESSOutboundOptions{

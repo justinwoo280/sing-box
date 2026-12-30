@@ -58,7 +58,10 @@ func NewConn(ctx context.Context, logger logger.ContextLogger, conn aTLS.Conn, t
 	if *rawConn.Vers != tls.VersionTLS13 {
 		return nil, os.ErrInvalid
 	}
-	for rawConn.RawInput.Len() > 0 {
+	// Only RX offload transfers the read side to the kernel. For TX-only,
+	// leave buffered records to Go TLS: another ReadRecord is invalid while
+	// the preceding record still has unread application data.
+	for rxOffload && rawConn.RawInput.Len() > 0 {
 		err = rawConn.ReadRecord()
 		if err != nil {
 			return nil, err

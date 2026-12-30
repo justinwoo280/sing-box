@@ -10,10 +10,11 @@
   "uuid": "bf000d23-0752-40b4-affe-68f7707a9661",
   "flow": "xtls-rprx-vision",
   "network": "tcp",
-  "tls": {},
+  "tls": {
+    "enabled": true,
+    "server_name": "example.com"
+  },
   "packet_encoding": "",
-  "multiplex": {},
-  "transport": {},
   
   ... // 拨号字段
 }
@@ -46,6 +47,10 @@ VLESS 子协议。
 可用值：
 
 * `xtls-rprx-vision`
+
+Vision 需要 TCP 上的 TLS 或 REALITY 连接，使用默认的 Go TLS 引擎。直连时省略 `transport`，也可以使用启用 TLS 的 `httpupgrade`。请关闭出站 `multiplex`、`kernel_tx` 和 `kernel_rx`。配置冲突会直接报错，不会静默清空 `flow`。
+
+Vision 不支持 `http`、`ws`（含早期数据）、`grpc`（含 gRPC Lite）、`quic` 或 `xhttp`（普通和 Cronet Browser，含 `stream-one`）。未识别的传输也会被拒绝。若要使用这些分帧传输，请保留 TLS，并在客户端和服务端对应用户上同时省略 `flow`。
 
 #### network
 

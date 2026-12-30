@@ -46,6 +46,10 @@ VLESS 子协议。
 
 * `xtls-rprx-vision`
 
+Vision 需要 TCP 上的 TLS 或 REALITY 连接。直连时省略 `transport`；也可以使用启用 TLS 的 `httpupgrade`，它在收到 HTTP 101 响应后交还连接。请关闭 `kernel_tx` 和 `kernel_rx`。
+
+所有用户共用同一入站传输。只要有人启用 Vision，`sing-box check` 就会拒绝 `http`、`ws`、`grpc`、`quic`、`xhttp` 和未识别的传输。使用这些传输时，请在客户端和对应入站用户上同时省略 `flow`。用户配置冲突会标明 `users[i].flow`，下标从 0 开始。
+
 #### tls
 
 TLS 配置, 参阅 [TLS](/zh/configuration/shared/tls/#入站)。

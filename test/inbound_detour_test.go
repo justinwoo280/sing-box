@@ -61,6 +61,10 @@ func TestChainedInbound(t *testing.T) {
 				Options: &option.ShadowsocksOutboundOptions{
 					Method:   method,
 					Password: password,
+					ServerOptions: option.ServerOptions{
+						Server:     "127.0.0.1",
+						ServerPort: 0, // No TCP listener: only inbound injection can complete the chain.
+					},
 					DialerOptions: option.DialerOptions{
 						Detour: "detour-out",
 					},

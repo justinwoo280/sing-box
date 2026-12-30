@@ -46,6 +46,10 @@ Available values:
 
 * `xtls-rprx-vision`
 
+Vision requires TLS or REALITY over TCP. Omit `transport` for direct TCP, or use `httpupgrade` with TLS. HTTPUpgrade hands back the connection after the HTTP 101 response. Disable `kernel_tx` and `kernel_rx`.
+
+The transport is shared by all users. If any user specifies Vision, `sing-box check` rejects `http`, `ws`, `grpc`, `quic`, `xhttp` and unrecognized transports. For these transports, omit `flow` on both peers. A user conflict is reported as `users[i].flow` (zero-based).
+
 #### tls
 
 TLS configuration, see [TLS](/configuration/shared/tls/#inbound).

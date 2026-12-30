@@ -48,6 +48,19 @@ type Outbound struct {
 }
 
 func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextLogger, tag string, options option.VLESSOutboundOptions) (adapter.Outbound, error) {
+	muxOpts := common.PtrValueOrDefault(options.Multiplex)
+	if options.Flow == vless.FlowVision {
+		tlsOptions := common.PtrValueOrDefault(options.TLS)
+		if err := checkVisionTransport(options.Transport, tlsOptions.Enabled, tlsOptions.KernelTx || tlsOptions.KernelRx); err != nil {
+			return nil, err
+		}
+		if tlsOptions.Engine != C.TLSEngineDefault && tlsOptions.Engine != C.TLSEngineGo {
+			return nil, E.New(vless.FlowVision, " requires the Go TLS engine")
+		}
+		if muxOpts.Enabled {
+			return nil, E.New(vless.FlowVision, " is incompatible with outbound multiplex")
+		}
+	}
 	outboundDialer, err := dialer.New(ctx, options.DialerOptions, options.ServerIsDomain())
 	if err != nil {
 		return nil, err
@@ -101,10 +114,6 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 		default:
 			return nil, E.New("unknown packet encoding: ", *options.PacketEncoding)
 		}
-	}
-	muxOpts := common.PtrValueOrDefault(options.Multiplex)
-	if muxOpts.Enabled {
-		options.Flow = ""
 	}
 	outbound.client, err = vless.NewClient(options.UUID, options.Flow, logger)
 	if err != nil {

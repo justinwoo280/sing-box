@@ -992,6 +992,8 @@ func writeOpenVPNStaticKeyFile(t *testing.T, staticKey string) string {
 func newOpenVPNDockerWorkspace(t *testing.T, certificates openVPNCertificateBundle) string {
 	t.Helper()
 	workspace := t.TempDir()
+	// Keep the bind-mounted log readable by the user running the tests.
+	require.NoError(t, os.WriteFile(filepath.Join(workspace, "openvpn.log"), nil, 0o600))
 	copyOpenVPNFile(t, certificates.caPath, filepath.Join(workspace, "ca.crt"), 0o600)
 	copyOpenVPNFile(t, certificates.serverCertPath, filepath.Join(workspace, "server.crt"), 0o600)
 	copyOpenVPNFile(t, certificates.serverKeyPath, filepath.Join(workspace, "server.key"), 0o600)

@@ -1,0 +1,38 @@
+{
+  "log": {
+    "loglevel": "debug"
+  },
+  "inbounds": [
+    {
+      "listen": "127.0.0.1",
+      "port": 1234,
+      "protocol": "vmess",
+      "settings": {
+        "clients": [
+          {
+            "id": "b831381d-6324-4d53-ad4f-8cda48b30811",
+            "alterId": 0
+          }
+        ]
+      }
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "settings": {
+        "firewall": [
+          {
+            "action": "allow",
+            "network": "tcp,udp",
+            "ip": ["127.0.0.1/32"],
+            "port": 10002
+          },
+          {
+            "action": "block"
+          }
+        ]
+      }
+    }
+  ]
+}

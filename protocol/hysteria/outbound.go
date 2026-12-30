@@ -86,7 +86,7 @@ func NewOutbound(ctx context.Context, router adapter.Router, logger log.ContextL
 		ReceiveBPS:    receiveBps,
 		XPlusPassword: options.Obfs,
 		Password:      password,
-		TLSConfig:     tlsConfig,
+		TLSConfig:     &clientTLSConfig{Config: tlsConfig},
 		QUICOptions:   buildOutboundQUICOptions(options),
 		UDPDisabled:   !common.Contains(networkList, N.NetworkUDP),
 	})

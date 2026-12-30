@@ -47,6 +47,16 @@ type Inbound struct {
 }
 
 func NewInbound(ctx context.Context, router adapter.Router, logger log.ContextLogger, tag string, options option.VLESSInboundOptions) (adapter.Inbound, error) {
+	for i, user := range options.Users {
+		if user.Flow != vless.FlowVision {
+			continue
+		}
+		tlsOptions := common.PtrValueOrDefault(options.TLS)
+		if err := checkVisionTransport(options.Transport, tlsOptions.Enabled, tlsOptions.KernelTx || tlsOptions.KernelRx); err != nil {
+			return nil, E.Cause(err, "users[", i, "].flow")
+		}
+		break // the transport and TLS options are shared by all users
+	}
 	inbound := &Inbound{
 		Adapter: inbound.NewAdapter(C.TypeVLESS, tag),
 		ctx:     ctx,

@@ -17,6 +17,8 @@ import (
 	E "github.com/sagernet/sing/common/exceptions"
 	M "github.com/sagernet/sing/common/metadata"
 	N "github.com/sagernet/sing/common/network"
+
+	"github.com/justinwoo280/sing-xhttp/xhttp"
 )
 
 func newBrowserClient(ctx context.Context, dialer N.Dialer, serverAddr M.Socksaddr, options option.V2RayXHTTPOptions, tlsConfig tls.Config) (adapter.V2RayClientTransport, error) {
@@ -75,6 +77,14 @@ func newBrowserClient(ctx context.Context, dialer N.Dialer, serverAddr M.Socksad
 				PublicKey: browserTLS.Reality.PublicKey,
 				ShortID:   browserTLS.Reality.ShortID,
 			}
+		}
+	}
+	// Cronet accepts concrete modes only. Resolve explicit auto like the
+	// ordinary client; keep the existing packet-up default for an omitted mode.
+	if opts.Mode == xhttp.ModeAuto {
+		opts.Mode = cronet.BrowserXHTTPModePacketUp
+		if opts.Reality != nil {
+			opts.Mode = cronet.BrowserXHTTPModeStreamOne
 		}
 	}
 	create := func() (*cronet.BrowserXHTTPClient, error) {

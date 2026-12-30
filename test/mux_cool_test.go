@@ -34,7 +34,7 @@ func TestMuxCoolServer(t *testing.T) {
 		Image:      ImageV2RayCore,
 		Ports:      []uint16{serverPort, testPort},
 		EntryPoint: "v2ray",
-		Cmd:        []string{"run"},
+		Cmd:        []string{"run", "-format=json"},
 		Stdin:      content,
 	})
 
@@ -63,7 +63,7 @@ func TestMuxCoolServer(t *testing.T) {
 
 func TestMuxCoolClient(t *testing.T) {
 	user := newUUID()
-	content, err := os.ReadFile("config/vmess-server.json")
+	content, err := os.ReadFile("config/xray-loopback.json")
 	require.NoError(t, err)
 	config, err := ajson.Unmarshal(content)
 	require.NoError(t, err)
@@ -71,6 +71,7 @@ func TestMuxCoolClient(t *testing.T) {
 	inbound := config.MustKey("inbounds").MustIndex(0)
 	inbound.MustKey("port").SetNumeric(float64(serverPort))
 	inbound.MustKey("settings").MustKey("clients").MustIndex(0).MustKey("id").SetString(user.String())
+	config.MustKey("outbounds").MustIndex(0).MustKey("settings").MustKey("firewall").MustIndex(0).MustKey("port").SetNumeric(float64(testPort))
 
 	content, err = ajson.Marshal(config)
 	require.NoError(t, err)

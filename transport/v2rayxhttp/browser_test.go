@@ -62,6 +62,7 @@ func TestBrowserInterop(t *testing.T) {
 		framed bool
 		proxy  bool
 	}{
+		{mode: "auto"},
 		{mode: "packet-up"},
 		{mode: "stream-up"},
 		{mode: "stream-one"},
@@ -104,7 +105,11 @@ func TestBrowserInterop(t *testing.T) {
 				if err != nil {
 					t.Fatal(err)
 				}
-				server, err := xhttp.NewServer(ctx, logger.NOP(), xhttp.Options{Mode: mode, Path: "/browser", Host: "front.test", GRPCFraming: stream.framed, ScStreamUpServerSecs: &xhttp.Range{From: 1, To: 1}}, nil, browserEchoHandler{})
+				serverMode := mode
+				if mode == "auto" {
+					serverMode = "packet-up"
+				}
+				server, err := xhttp.NewServer(ctx, logger.NOP(), xhttp.Options{Mode: serverMode, Path: "/browser", Host: "front.test", GRPCFraming: stream.framed, ScStreamUpServerSecs: &xhttp.Range{From: 1, To: 1}}, nil, browserEchoHandler{})
 				if err != nil {
 					t.Fatal(err)
 				}

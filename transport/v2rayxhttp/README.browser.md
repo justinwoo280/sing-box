@@ -6,6 +6,18 @@ HTTP/2 and connection reuse. The outbound dialer supplies TCP connections and
 DNS/routing; QUIC is disabled for this integration. `xmux` settings are ignored.
 SekaiMod exposes this as `Browser Dialer` under XHTTP for VLESS and EWP profiles.
 `stream-one` requires TLS and HTTP/2 and permits writes before response headers.
+Explicit `mode: "auto"` selects `packet-up` for ordinary connections and
+`stream-one` for REALITY. Omitting `mode` keeps the Browser default `packet-up`.
+
+### VLESS flow
+
+Both the Go and Browser clients hand VLESS an HTTP stream. Vision needs direct
+access to the underlying TLS connection, so `flow: "xtls-rprx-vision"` is
+incompatible with XHTTP, including `stream-one`. For VLESS over XHTTP, omit
+`flow` on the outbound and the corresponding inbound user. Keep TLS enabled.
+For Vision use a direct TCP endpoint with TLS or REALITY, or HTTPUpgrade
+over TLS if both peers support it. `sing-box check`
+reports conflicting settings before a transport or native engine is created.
 
 ## gRPC streaming intermediaries
 
