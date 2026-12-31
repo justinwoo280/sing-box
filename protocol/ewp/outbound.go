@@ -15,7 +15,6 @@ import (
 	"github.com/sagernet/sing-box/transport/v2ray"
 	"github.com/sagernet/sing/common"
 	"github.com/sagernet/sing/common/bufio"
-	"github.com/sagernet/sing/common/bufio/deadline"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	M "github.com/sagernet/sing/common/metadata"
@@ -119,10 +118,7 @@ func (h *Outbound) dialUnderlying(ctx context.Context) (net.Conn, error) {
 			conn = tlsConn
 		}
 	}
-	if deadline.NeedAdditionalReadDeadline(conn) {
-		conn = deadline.NewConn(conn)
-	}
-	return conn, nil
+	return newEWPCarrier(conn), nil
 }
 
 func (h *Outbound) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {
@@ -146,11 +142,11 @@ func (h *Outbound) MultiplexEnabled() bool {
 type ewpDialer Outbound
 
 func (h *ewpDialer) DialContext(ctx context.Context, network string, destination M.Socksaddr) (net.Conn, error) {
-	ctx, metadata := adapter.ExtendContext(ctx)
-	metadata.Outbound = h.Tag()
-	metadata.Destination = destination
 	switch N.NetworkName(network) {
 	case N.NetworkTCP:
+		ctx, metadata := adapter.ExtendContext(ctx)
+		metadata.Outbound = h.Tag()
+		metadata.Destination = destination
 		h.logger.InfoContext(ctx, "outbound connection to ", destination)
 		raw, err := (*Outbound)(h).dialUnderlying(ctx)
 		if err != nil {
@@ -165,19 +161,11 @@ func (h *ewpDialer) DialContext(ctx context.Context, network string, destination
 		}
 		return conn, nil
 	case N.NetworkUDP:
-		h.logger.InfoContext(ctx, "outbound packet connection to ", destination)
-		raw, err := (*Outbound)(h).dialUnderlying(ctx)
+		pc, err := h.ListenPacket(ctx, destination)
 		if err != nil {
 			return nil, err
 		}
-		hsCtx, cancel := context.WithTimeout(ctx, ewpHandshakeTimeout)
-		defer cancel()
-		pc, err := h.client.DialPacketConn(hsCtx, raw, socksaddrToEWP(destination))
-		if err != nil {
-			raw.Close()
-			return nil, err
-		}
-		return bufio.NewBindPacketConn(newEWPPacketConn(pc), destination), nil
+		return bufio.NewBindPacketConn(pc, destination), nil
 	default:
 		return nil, E.Extend(N.ErrUnknownNetwork, network)
 	}

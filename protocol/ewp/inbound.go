@@ -15,7 +15,6 @@ import (
 	"github.com/sagernet/sing-box/option"
 	"github.com/sagernet/sing-box/transport/v2ray"
 	"github.com/sagernet/sing/common"
-	"github.com/sagernet/sing/common/bufio/deadline"
 	E "github.com/sagernet/sing/common/exceptions"
 	"github.com/sagernet/sing/common/logger"
 	M "github.com/sagernet/sing/common/metadata"
@@ -162,10 +161,9 @@ func (h *Inbound) NewConnection(ctx context.Context, conn net.Conn, metadata ada
 		}
 		conn = tlsConn
 	}
-	ctx = adapter.WithContext(ctx, &metadata)
-	if deadline.NeedAdditionalReadDeadline(conn) {
-		conn = deadline.NewConn(conn)
-	}
+	ctx, cancel := context.WithCancel(adapter.WithContext(ctx, &metadata))
+	defer cancel()
+	conn = newEWPCarrier(conn)
 	// Message transports such as gRPC expose a placeholder RemoteAddr. Keep
 	// the listener's real source for cookies and per-source admission limits,
 	// while framing the original connection so Flush remains available.
@@ -216,7 +214,11 @@ func (h *inboundHandler) NewPacketConnection(ctx context.Context, pc net.PacketC
 	metadata.Destination = ewpToSocksaddr(md.Destination)
 	metadata.User = h.owner.userName(md.UserUUID)
 	h.owner.logger.InfoContext(ctx, "[", metadata.User, "] inbound packet connection to ", metadata.Destination)
-	h.owner.router.RoutePacketConnectionEx(ctx, newEWPPacketConn(pc), metadata, nil)
+	packets := newEWPPacketConn(pc)
+	// Service shutdown can close the native session before the router has
+	// released its adapter, including while a timed-out read awaits a caller.
+	context.AfterFunc(ctx, func() { _ = packets.Close() })
+	h.owner.router.RoutePacketConnectionEx(ctx, packets, metadata, nil)
 	return nil
 }
 

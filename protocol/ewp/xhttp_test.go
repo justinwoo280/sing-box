@@ -12,6 +12,7 @@ import (
 	"io"
 	"math/big"
 	"net"
+	"os"
 	"testing"
 	"time"
 
@@ -201,6 +202,9 @@ func checkEWPXHTTPFlows(t *testing.T, ctx context.Context, client *Outbound, rou
 	packets, err := client.ListenPacket(ctx, destination)
 	require.NoError(t, err, "EWP ListenPacket after network reset")
 	defer packets.Close()
+	require.NoError(t, packets.SetReadDeadline(time.Now().Add(30*time.Millisecond)))
+	_, _, err = packets.ReadFrom(make([]byte, 1))
+	require.ErrorIs(t, err, os.ErrDeadlineExceeded)
 	_ = packets.SetDeadline(time.Now().Add(4 * time.Second))
 	for _, peer := range []M.Socksaddr{destination, M.ParseSocksaddr("[2001:db8::5]:53")} {
 		payload := []byte("address-bearing UDP datagram")

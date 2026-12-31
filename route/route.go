@@ -795,6 +795,8 @@ func (r *Router) actionSniff(
 			sniffTimeout = action.Timeout
 		}
 		deadline := time.Now().Add(sniffTimeout)
+		// The first packet is forwarded from this cache, not read again.
+		packetSize := max(buf.UDPBufferSize, N.CalculateMTU(inputPacketConn, nil))
 		var err error
 		for _, packetBuffer := range inputPacketBuffers {
 			if quicMoreData() {
@@ -822,7 +824,7 @@ func (r *Router) actionSniff(
 		}
 		for len(inputPacketBuffers)+len(packetBuffers) < maxSniffPacketBuffers {
 			var (
-				sniffBuffer = buf.NewPacket()
+				sniffBuffer = buf.NewSize(packetSize)
 				destination M.Socksaddr
 				done        = make(chan struct{})
 			)

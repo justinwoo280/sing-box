@@ -19,7 +19,7 @@ require (
 	github.com/gofrs/uuid/v5 v5.5.1
 	github.com/insomniacslk/dhcp v0.0.0-20260220084031-5adc3eb26f91
 	github.com/jsimonetti/rtnetlink v1.4.1
-	github.com/justinwoo280/sing-ewp v0.3.2-0.20261212234053-1fbae3c30542
+	github.com/justinwoo280/sing-ewp v0.3.2-0.20261231164915-f87553adcea3
 	github.com/justinwoo280/sing-lwip v0.0.0-20261127171519-35273e959645
 	github.com/justinwoo280/sing-xhttp v0.1.7-0.20261210124237-c50b4961b6f0
 	github.com/keybase/go-keychain v0.0.1

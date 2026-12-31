@@ -419,8 +419,8 @@ github.com/justinwoo280/cronet-go/lib/windows_arm64 v0.0.0-20261218042634-c196e4
 github.com/justinwoo280/cronet-go/lib/windows_arm64 v0.0.0-20261218042634-c196e4fec7f6/go.mod h1:n34YyLgapgjWdKa0IoeczjAFCwD3/dxbsH5sucKw0bw=
 github.com/justinwoo280/cronet-go/lib/windows_arm64 v0.0.0-20261225044731-986cb54f1ab2 h1:r1WU/JStUfy85ZMsjGtnmNf1sDZAin/5VeQKeQASADw=
 github.com/justinwoo280/cronet-go/lib/windows_arm64 v0.0.0-20261225044731-986cb54f1ab2/go.mod h1:n34YyLgapgjWdKa0IoeczjAFCwD3/dxbsH5sucKw0bw=
-github.com/justinwoo280/sing-ewp v0.3.2-0.20261212234053-1fbae3c30542 h1:3aFmCtDFaeHtsfvR3y5V+zcf3UTZ5DfZJh7yErkt18g=
-github.com/justinwoo280/sing-ewp v0.3.2-0.20261212234053-1fbae3c30542/go.mod h1:uE/pQEesc1ZeTVFNF/N3FIIl8WOiMglAVbZHc+kCAx4=
+github.com/justinwoo280/sing-ewp v0.3.2-0.20261231164915-f87553adcea3 h1:uiZknSQRNewvZ1nnpfwAyWzDGdlaeqnjE+A7IM3aQhU=
+github.com/justinwoo280/sing-ewp v0.3.2-0.20261231164915-f87553adcea3/go.mod h1:uE/pQEesc1ZeTVFNF/N3FIIl8WOiMglAVbZHc+kCAx4=
 github.com/justinwoo280/sing-lwip v0.0.0-20261127171519-35273e959645 h1:SbHa0u6IPmZFiC6EcAy2P6n+hcHEkN2bcU8x15ifShs=
 github.com/justinwoo280/sing-lwip v0.0.0-20261127171519-35273e959645/go.mod h1:loaAfGnduarliVe9gB9MDv5WMjonnkP6ULnqGRlIovs=
 github.com/justinwoo280/sing-lwip/lib/android_386 v0.0.0-20261127171514-f242056c4121 h1:xqaSvRypQHJX66Jm87wZn18DiMVnK1M176A9Ju1Cdiw=
