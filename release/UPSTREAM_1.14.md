@@ -33,20 +33,18 @@ dev revision includes the maintenance main line and the packet-offload and
 memory-limit APIs needed by the Go stack. Published lwIP archives remain at
 `c447d5af480c` with bindings `0dca048bf681`.
 
-Cronet uses the published Browser-capable fork wrapper and native modules at
-`v0.0.0-20261126220904-c67c5dc12708`, paired with
-`all@v0.0.0-20261126220912-ffdf7fe53517`. They were generated from wrapper
-`4d330abc1184ced5a21b20cdc011795acf615fb8` and native
-`e214d4134b35a0f0e362a68d151cbcb39f289ef2` after full publication run
-[45896719250](https://github.com/justinwoo280/cronet-go/actions/runs/45896719250)
-passed the native, desktop integration and Android runtime gates.
+The root and integration-test modules pin the Cronet wrapper and native
+libraries to `v0.0.0-20270101101836-a9ca5fd594d3` and the `all` module to
+`v0.0.0-20270101101845-e1c9332b9f39`. They were generated from wrapper
+`f5b0cdd0e9eda7350f61ef5f64e2194f214c1c0e` and native
+`9aa0f6204846ac4d3f5bfb0fe1eee5331ed490b3`. This updates the embedded
+Chrome Root Store to v46 on Chromium `154.0.8037.49` with PureGo `v0.11.3`.
 
 Selective upstream backports cover asynchronous custom-socket scheduling,
 dialer-owned Naive address resolution and reset cancellation, zero-initialized
 Go C-header arrays, BSD UDP EOF handling and Windows TCP metrics synchronization.
 Browser REALITY/Strict ECH, explicit ALPN/H3 and empty-Host/SNI behavior remain
-part of the fork. Chrome Root Store v45 and the eMudhra SPKI blocklist were
-already present. The actual native source remains
+part of the fork. The eMudhra SPKI blocklist remains in effect. The native source is
 `naiveproxy-REALITY/naiveproxy:cronet-go-chromium-154`, with SagerNet fixes
 integrated individually.
 
